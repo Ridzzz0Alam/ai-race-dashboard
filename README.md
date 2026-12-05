@@ -46,7 +46,7 @@ All real data was downloaded on **2026-12-05**, covering 1,103 notable Epoch mod
 Raw files in `data/raw/` are never modified. The cleaning pipeline reads them, applies documented transformations, and writes clean Parquet and CSV files to `data/processed/`.
 
 1. **Epoch AI cleaning.** The pipeline selects and renames 12 relevant columns, converts dates and scientific-notation numbers stored as text, removes rows missing a name or valid date, drops duplicate model names, converts impossible non-positive values to missing, and splits multi-value fields such as organisation, country, and domain. It then derives release year, geographic region, open-or-closed group, log training compute, and a flag showing whether compute was disclosed. Missing compute values are **kept and flagged rather than imputed**, because closed labs disclose compute far less often than open labs, meaning the missing data is not random.
-2. **Arena leaderboard reduction.** Starting from roughly 1.3 million historical leaderboard rows across 29 categories, the pipeline keeps only the `overall` text category, takes the final published snapshot of each month (43 months total), standardises organisation spelling, and derives open-or-closed status from model licences, confidence-interval width, monthly ranks, best open-versus-closed scores, and monthly organisation leadership ranks.
+2. **Arena leaderboard reduction.** Starting from roughly 1.3 million historical leaderboard rows across 29 categories, the pipeline keeps only the `overall` text category, takes the final published snapshot of each month (43 months total), and standardises organisation spelling. It then derives open-or-closed status from each model's licence, and separately computes confidence-interval width, monthly ranks, best open-versus-closed scores, and monthly organisation leadership ranks.
 3. **Joining both sources.** Arena and Epoch often name the same model differently (for instance `claude-3-5-sonnet-20241022` in Arena versus `Claude 3.5 Sonnet (October 2024)` in Epoch). Names are first normalised by removing case differences, separators, date stamps, and common serving suffixes. The matcher then applies hand-verified entries from `data/reference/manual_model_matches.csv`, followed by exact matches, and finally a strict fuzzy match that requires version numbers to agree so distinct releases like `gpt-4` and `gpt-4o` are never confused. Unmatched models remain unmatched rather than guessed.
 4. **Full transparency.** Every cleaning step records the row count before and after in `data/processed/prep_log.csv` and is visible inside the dashboard. A narrated walkthrough is available in `notebooks/01_data_preparation.ipynb`, and column definitions live in `docs/data_dictionary.md`.
 
@@ -91,7 +91,7 @@ All screenshots below show the live dashboard running on real data downloaded on
 **Q1 Scaling** shows training compute over time with the doubling-time trend line, linked with parameters versus compute.
 ![Q1 scaling](docs/screenshots/q1_scaling.jpg)
 
-**Q2 Who Leads** shows notable models by region and by organisation per year alongside monthly Arena leadership.
+**Q2 Who Leads** shows notable models by region and by organisation per year (the monthly Arena leadership bump chart sits directly below these heatmaps in the live tab).
 ![Q2 who leads](docs/screenshots/q2_who_leads.jpg)
 
 **Q3 Open vs Closed** compares the highest-rated open-weights model against the highest-rated closed model each month from December 2023 onward.
