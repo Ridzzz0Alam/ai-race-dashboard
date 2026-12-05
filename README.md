@@ -60,4 +60,16 @@ python -m pytest -q
 
 ## Screenshots
 
-_Add after loading the real data: `docs/screenshots/q1.png` …_
+Real data, downloaded 2026-12-05.
+
+**Q1 · Scaling:** training compute over time with the doubling-time trend, linked with parameters vs compute.
+![Q1 scaling](docs/screenshots/q1_scaling.jpg)
+
+**Q2 · Who leads:** notable models by region and by organisation per year.
+![Q2 who leads](docs/screenshots/q2_who_leads.jpg)
+
+**Q3 · Open vs closed:** best open-weights vs best closed Arena rating each month, from Dec 2023.
+![Q3 open vs closed](docs/screenshots/q3_open_vs_closed.jpg)
+
+**Q4 · Compute vs quality:** training compute vs latest Arena rating, with 95% confidence whiskers.
+![Q4 compute vs quality](docs/screenshots/q4_compute_vs_quality.jpg)
