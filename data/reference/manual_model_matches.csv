@@ -1,0 +1,29 @@
+arena_model_name,epoch_model,note
+# Add one row per model pair the automatic matcher misses or gets wrong.
+# arena_model_name must be copied exactly from data/processed/model_matches.csv.
+# Leave epoch_model empty to force a model to stay unmatched.
+GLM-4.5V,,vision variant - not the GLM-4.5 text model (fuzzy false positive)
+glm-4.5v,,vision variant - not the GLM-4.5 text model (fuzzy false positive)
+GLM-4.6V,,vision variant - not the GLM-4.6 text model (fuzzy false positive)
+glm-4.6v,,vision variant - not the GLM-4.6 text model (fuzzy false positive)
+"Gemini 2.5 Flash-Lite Preview (Non-Thinking, 09-2025)",,Flash-Lite is not Flash Image (fuzzy false positive)
+"Gemini 2.5 Flash-Lite Preview (Thinking, 06-17)",,Flash-Lite is not Flash Image (fuzzy false positive)
+Qwen3-VL-235B-A22B-Thinking,,vision-language model - not Qwen3-235B text model (fuzzy false positive)
+qwen3-vl-235b-a22b-thinking,,vision-language model - not Qwen3-235B text model (fuzzy false positive)
+qwen3-235b-a22b-no-thinking,,non-thinking release - Epoch row is the Thinking release (fuzzy false positive)
+gpt-4-0613,GPT-4 (Jun 2023),0613 = 13 June 2023 snapshot (was wrongly exact-matched to the March release)
+gpt-4-1106-preview,GPT-4 Turbo (Nov 2023),1106-preview = GPT-4 Turbo released 6 Nov 2023 (was wrongly exact-matched to GPT-4)
+DeepSeek-V3 (0324),DeepSeek-V3 (Mar 2025),0324 = 24 March 2025 update which Epoch lists separately
+deepseek-v3-0324,DeepSeek-V3 (Mar 2025),0324 = 24 March 2025 update which Epoch lists separately
+Amazon Nova Pro 1.0,Amazon Nova Pro,same model - only version
+amazon-nova-pro-v1.0,Amazon Nova Pro,same model - only version
+Llama 4 Scout 17B 16E Instruct,Llama 4 Scout,instruct-tuned release of the same model (same convention as other Llama matches)
+llama-4-scout-17b-16e-instruct,Llama 4 Scout,instruct-tuned release of the same model (same convention as other Llama matches)
+Llama 4 Maverick 17B 128E Instruct,Llama 4 Maverick,instruct-tuned release of the same model (same convention as other Llama matches)
+llama-4-maverick-17b-128e-instruct,Llama 4 Maverick,instruct-tuned release of the same model (same convention as other Llama matches)
+Mixtral 8x7B Instruct v0.1,Mixtral 8x7B,instruct-tuned release of the same model; 46.7B parameters agree
+mixtral-8x7b-instruct-v0.1,Mixtral 8x7B,instruct-tuned release of the same model; 46.7B parameters agree
+NVIDIA-Nemotron-3-Nano-30B-A3B (BF16),Nemotron 3-Nano-30B-A3B,BF16 is only the number format; parameters agree
+nvidia-nemotron-3-nano-30b-a3b-bf16,Nemotron 3-Nano-30B-A3B,BF16 is only the number format; parameters agree
+NVIDIA-Nemotron-3-Ultra-550B-A55B (NVFP4),Nemotron 3 Ultra,550B parameters agree exactly; NVFP4 is a compressed copy of the same weights
+nvidia-nemotron-3-ultra-550b-a55b-nvfp4,Nemotron 3 Ultra,550B parameters agree exactly; NVFP4 is a compressed copy of the same weights
