@@ -26,12 +26,32 @@ import panel as pn
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src import config, trends  # noqa: E402
 
+# The template's light/dark toggle reloads the page with ?theme=dark; pn.config.theme reads it per session.
+# All custom colours come from this palette so the cards and charts follow the theme instead of staying white.
+DARK = pn.config.theme == "dark"
+UI = dict(
+    ink="#e2e8f0" if DARK else "#0f172a",        # main text, KPI values, trend line
+    text="#cbd5e1" if DARK else "#1e293b",       # body text in story callouts
+    muted="#94a3b8" if DARK else "#475569",      # secondary text, labels
+    surface="#1e293b" if DARK else "#ffffff",    # cards and sidebar
+    canvas="#0f172a" if DARK else "#f6f8fb",     # page background
+    border="#334155" if DARK else "#e5e9f0",
+    track="#334155" if DARK else "#eceff4",      # empty part of the ratio bar
+    gap_fill="#3a4250" if DARK else "#efefef",   # shaded open-vs-closed gap (neutral grey, not a category colour)
+    pill_open="#1d3a5c" if DARK else "#eef4fc",
+    pill_closed="#4a2a1a" if DARK else "#fef1ea",
+    pill_grey="#334155" if DARK else "#f1f3f5",
+    pill_grey_text="#cbd5e1" if DARK else "#555555",
+)
+
 RAW_CSS = f"""
 :root {{
-    --ai-navy: #0f172a;
-    --ai-surface: #ffffff;
-    --ai-canvas: #f6f8fb;
-    --ai-border: #e5e9f0;
+    --ai-navy: {UI['ink']};
+    --ai-surface: {UI['surface']};
+    --ai-canvas: {UI['canvas']};
+    --ai-border: {UI['border']};
+    --ai-text: {UI['text']};
+    --ai-muted: {UI['muted']};
     --ai-open: {config.ACCESS_COLORS['Open']};
     --ai-closed: {config.ACCESS_COLORS['Closed']};
 }}
@@ -71,7 +91,7 @@ body, .bk-root {{
 .ai-kpi-label {{
     font-size: 11px;
     font-weight: 600;
-    color: {config.TEXT_SECONDARY};
+    color: var(--ai-muted);
     text-transform: uppercase;
     letter-spacing: 0.06em;
     margin-bottom: 4px;
@@ -85,7 +105,7 @@ body, .bk-root {{
 }}
 .ai-kpi-note {{
     font-size: 12px;
-    color: {config.TEXT_SECONDARY};
+    color: var(--ai-muted);
     margin-top: 4px;
     display: flex;
     align-items: center;
@@ -98,23 +118,23 @@ body, .bk-root {{
     border-radius: 999px;
     font-size: 11px;
     font-weight: 600;
-    background: #eef4fc;
+    background: {UI['pill_open']};
     color: var(--ai-open);
 }}
 .ai-pill-orange {{
-    background: #fef1ea;
+    background: {UI['pill_closed']};
     color: var(--ai-closed);
 }}
 .ai-pill-grey {{
-    background: #f1f3f5;
-    color: #555;
+    background: {UI['pill_grey']};
+    color: {UI['pill_grey_text']};
 }}
 .ai-ratio-bar {{
     display: flex;
     height: 5px;
     border-radius: 999px;
     overflow: hidden;
-    background: #eceff4;
+    background: {UI['track']};
     margin-top: 8px;
 }}
 .ai-story {{
@@ -125,7 +145,7 @@ body, .bk-root {{
     padding: 10px 14px;
     margin-bottom: 6px;
     font-size: 13.5px;
-    color: #1e293b;
+    color: var(--ai-text);
     line-height: 1.45;
 }}
 .ai-story-tag {{
@@ -142,7 +162,7 @@ body, .bk-root {{
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: {config.TEXT_SECONDARY};
+    color: var(--ai-muted);
     margin: 6px 0 2px 0;
 }}
 .ai-legend-row {{
@@ -150,7 +170,7 @@ body, .bk-root {{
     flex-wrap: wrap;
     gap: 10px;
     font-size: 11.5px;
-    color: #475569;
+    color: var(--ai-muted);
     margin-top: -4px;
     margin-bottom: 4px;
 }}
@@ -343,7 +363,7 @@ def tiles(df):
 
     return pn.Row(
         tile(f"{len(df):,}", "Models in view", f"of {len(MODELS):,} notable models",
-             stripe="#0f172a", extra_html=ratio_bar),
+             stripe=UI["ink"], extra_html=ratio_bar),
         tile(dbl, "Compute doubling time", growth, stripe=C["Open"]),
         tile(f"{undisclosed:.0%}" if len(df) else "n/a", "Compute not disclosed",
              "kept & flagged, not imputed", stripe="#9c9c9c"),
@@ -382,7 +402,7 @@ def q1_scaling(df, highlight):
         line["date"] = pd.to_datetime(line["decimal_year"].map(
             lambda y: pd.Timestamp(int(y), 1, 1) + pd.Timedelta(days=(y % 1) * 365.25)))
         trend = hv.Curve(line, "date", "trend_flop", label=f"trend: ×2 every {fit['doubling_months']:.1f} months").opts(
-            color="#191919", line_dash="dashed", line_width=2)
+            color=UI["ink"], line_dash="dashed", line_width=2)
         left = left * trend
 
     hl = pts[pts["model"] == highlight]
@@ -484,7 +504,7 @@ def q2_bump(org):
     ends = ranks.sort_values("month").groupby("organization").tail(1)
     ends = ends[(ends["org_rank"] <= top_n) & (ends["month"] == ranks["month"].max())]
     labels = hv.Labels(ends, ["month", "org_rank"], "organization").opts(
-        text_align="left", xoffset=8 * 24 * 3600 * 1000, text_font_size="9pt", text_color=config.TEXT_SECONDARY)
+        text_align="left", xoffset=8 * 24 * 3600 * 1000, text_font_size="9pt", text_color=UI["muted"])
     x_end = ranks["month"].max() + pd.Timedelta(days=120)     # room for the end labels
     return pn.pane.HoloViews(hv.Overlay(curves + [labels]).opts(
         **PLOT, invert_yaxis=True, show_legend=False, ylim=(top_n + 0.5, 0.5),
@@ -499,7 +519,7 @@ def q3_open_closed():
     if d.empty:
         return empty("No months with both an open and a closed model.")
     gap = hv.Area(d, "month", ["best_open_rating", "best_closed_rating"], label="gap").opts(
-        color="#efefef", line_alpha=0)
+        color=UI["gap_fill"], line_alpha=0)
     closed = hv.Curve(d, "month", ["best_closed_rating", "best_closed_model", "best_closed_org", "gap"],
                       label="Best closed model").opts(color=C["Closed"], line_width=2.5, tools=["hover"])
     opened = hv.Curve(d, "month", ["best_open_rating", "best_open_model", "best_open_org", "gap"],
